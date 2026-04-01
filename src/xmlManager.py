@@ -17,6 +17,7 @@
 #  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307 USA
 
 import os
+import errno
 import shutil
 
 try: # For python2
@@ -45,7 +46,14 @@ class XmlLogFile(object):
         # Initialize the filePath and ensure that the directory 
         # that contain the file exists (make it if necessary)
         self.logFile = filePath
-        src.ensure_path_exists(os.path.dirname(filePath))
+        try:
+            src.ensure_path_exists(os.path.dirname(filePath))
+        except (OSError, IOError) as e:
+            if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+                pass
+            else:
+                raise
+
         # Initialize the field that contain the xml in memory
         self.xmlroot = etree.Element(rootname, attrib = attrib)
 

@@ -1214,7 +1214,7 @@ def product_has_licence(product_info, path):
                 licence_path=licence_path+":"+lpath
             licence_path_list=licence_path.split(":")
             licence_fullname = src.find_file_in_lpath(licence_name, licence_path_list)
-            if licence_fullname:
+            if licence_fullname and not product_info.name in "MeshGems":
                 return licence_fullname
 
         # if the search of licence in path failed, we return its name (not the full path) 

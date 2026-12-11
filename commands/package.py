@@ -173,6 +173,18 @@ parser.add_option('', 'bundle_id', 'string', 'bundle_id',
 parser.add_option('i', 'icon', 'string', 'icon',
     DMG_ONLY + "\n" +
     _('Optional: icon of the bundle, .icns or .png file (1024x1024 recommended).'), "")
+parser.add_option('', 'backgrounds', 'list2', 'backgrounds',
+    DMG_ONLY + "\n" +
+    _('Optional: background of the window of the disk image, comma separated:\n'
+      '          an image (png, tiff, jpg), or an image and its Retina version\n'
+      '          (twice the size, combined in a HiDPI tiff), and optionally the\n'
+      '          layout: icon_size=N, app=XxY, applications=XxY (centers of the\n'
+      '          icons in points from the top-left corner of the window; default:\n'
+      '          icons of 128 at 1/4 and 3/4 of the width).\n'
+      '          The window has the size of the image. Requires dmgbuild\n'
+      '          (pip3 install dmgbuild), no graphical session needed.\n'
+      '          Not compatible with --no_dmg.'),
+    None)
 parser.add_option('', 'slim', 'boolean', 'slim',
     DMG_ONLY + "\n" +
     _('Optional: remove development files (include/, *.a, *.la, lib/pkgconfig, lib/cmake).'),
@@ -226,6 +238,7 @@ NOT_MSI_OPTIONS = [("--sources", "sources"),
 DMG_OPTIONS = [("--bundle_version", "bundle_version", ""),
                ("--bundle_id", "bundle_id", "org.salome-platform.salome"),
                ("--icon", "icon", ""),
+               ("--backgrounds", "backgrounds", None),
                ("--slim", "slim", False),
                ("--no_test", "no_test", False),
                ("--sign_adhoc", "sign_adhoc", False),
@@ -1925,6 +1938,7 @@ examples:
  >> sat package SALOME-master-macOS --archive-type dmg --name SALOME --icon salome.png --slim
  >> sat package SALOME-master-macOS --archive-type dmg --bundle_version 9.16.0 --sign_adhoc --replace
  >> sat package SALOME-master-macOS --archive-type dmg --no_dmg --no_test
+ >> sat package SALOME-master-macOS --archive-type dmg --backgrounds fond.png,fond@2x.png,icon_size=96,app=217x207,applications=418x207
  # dmg archive built from an archive produced by "sat package -b"
  >> sat package SALOME-master-macOS --archive-type /tmp/SALOME-master-MACOS15.tar.gz --icon salome.png
 

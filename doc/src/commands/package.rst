@@ -100,8 +100,8 @@ The options of the command are compatible with all the formats, except:
 * the msi installer only contains the binaries of the application: *--sources*,
   *--ftp*, *--exe*, *--project*, *--salometools* and *--with-extra.env.d* are not
   compatible with it, *--with_vcs* only when combined with *--bin_products*;
-* the options *--bundle_version*, *--bundle_id*, *--icon*, *--slim*, *--no_test*,
-  *--sign_adhoc*, *--no_dmg* and *--replace* only apply to the dmg archive.
+* the options *--bundle_version*, *--bundle_id*, *--icon*, *--backgrounds*, *--slim*,
+  *--no_test*, *--sign_adhoc*, *--no_dmg* and *--replace* only apply to the dmg archive.
 
 An incompatible option stops the command with an error.
 
@@ -155,6 +155,31 @@ Notarization (Developer ID signature of every binary) is not done by this comman
 * Only the bundle, replacing an existing one: ::
 
     sat package SALOME-master-macOS --archive-type dmg --no_dmg --replace
+
+* With a background in the window of the disk image: ::
+
+    sat package SALOME-master-macOS --archive-type dmg --backgrounds fond.png,fond@2x.png
+    sat package SALOME-master-macOS --archive-type dmg \
+        --backgrounds fond.png,fond@2x.png,icon_size=96,app=217x207,applications=418x207
+
+  *--backgrounds* takes a comma separated list:
+
+  * one image (``png``, ``tiff``, ``jpg``), or an image and its Retina version (twice
+    the size), combined with ``tiffutil -cathidpicheck`` into a HiDPI ``tiff``;
+  * optionally the layout of the window: ``icon_size=N`` (default 128),
+    ``app=XxY`` and ``applications=XxY``, the centers of the icons of the bundle and
+    of the ``Applications`` link (default: at 1/4 and 3/4 of the width, in the middle
+    of the height).
+
+  The coordinates are in points (pixels of the standard image), from the top-left
+  corner of the content of the window, which has the size of the standard image.
+
+  With *--backgrounds*, the disk image is built by `dmgbuild <https://github.com/dmgbuild/dmgbuild>`_
+  (``pip3 install dmgbuild``; the ``dmgbuild`` command of the ``PATH`` or the module of
+  the Python running sat): the image is stored in the hidden ``.background`` folder of
+  the volume and the layout of the window is written directly in its ``.DS_Store``,
+  without the Finder. No graphical session is needed: it works from a terminal,
+  through ``ssh`` or on a headless machine. *--backgrounds* is not compatible with *--no_dmg*.
 
 .. note::
    When launched from the Finder, the output of SALOME is written in

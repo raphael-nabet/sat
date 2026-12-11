@@ -661,20 +661,19 @@ class SalomeEnviron:
 
         self.add_line(1)
         self.add_comment('setting environ for ' + product)
-            
+
         # Do not define environment if the product is native
         if src.product.product_is_native(pi):
             if src.product.product_has_env_script(pi):
                 self.run_env_script(pi, native=True)
             return
-               
+
         # Set an additional environment for SALOME products
         if src.product.product_is_salome(pi):
             # set environment using definition of the product
             self.set_salome_minimal_product_env(pi, logger)
             self.set_salome_generic_product_env(pi)
-           
-        
+
         # Expand SALOME_MODULES variable for products which have a salome gui
         if src.product.product_has_salome_gui(pi):
             self.expand_salome_modules(pi)
@@ -684,12 +683,13 @@ class SalomeEnviron:
         if licence_file_name:
             logger.write("licence file found for product %s : %s\n" % (pi.name, licence_file_name), 5) 
             self.set("LICENCE_FILE", licence_file_name)
+            self.set("LICENCE_PATH", str(self.cfg.PATHS.LICENCEPATH[:]))
 
         if src.product.product_is_cpp(pi):
             # set a specific environment for cpp modules
             self.set_salome_minimal_product_env(pi, logger)
             self.set_cpp_env(pi)
-            
+
             if src.product.product_is_generated(pi):
                 if "component_name" in pi:
                     # hack the source and install directories in order to point  
@@ -1083,6 +1083,8 @@ class FileEnvWriter:
                 src.replace_in_file(env_file_name, 'r"out_dir_Path', 'root_dir + r"' )
                 src.replace_in_file(env_file_name, "r'out_dir_Path + ", "root_dir + r'" )
 
+            src.replace_in_file(env_file.name, 'r"str(licence_path)', 'str(licence_path) + r"')
+
             os.chmod(env_file_name,
                      stat.S_IRUSR |
                      stat.S_IRGRP |
@@ -1161,6 +1163,7 @@ class FileEnvWriter:
         env.finish()
         env_file.close()
 
+        src.replace_in_file(env_file.name, 'r"str(licence_path)', 'str(licence_path) + r"')
         return env_file.name
    
 

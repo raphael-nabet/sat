@@ -334,8 +334,10 @@ class BashFileEnviron(FileEnviron):
         :param key str: the environment variable to set
         :param value str: the value
         """
-        self.output.write('export %s="%s"\n' % (key, value))
         self.environ.set(key, value)
+        if key == "SALOME_MG_KEYGEN_LIB_PATH":
+            value=meshgems_licence_condition_bash.replace("{licence_name}", value.split(")")[1])
+        self.output.write('export %s="%s"\n' % (key, value))
         
 
         
@@ -372,8 +374,13 @@ class BatFileEnviron(FileEnviron):
         :param key str: the environment variable to set
         :param value str: the value
         """
-        self.output.write('set %s=%s\n' % (key, self.value_filter(value)))
         self.environ.set(key, value)
+        if key == "SALOME_MG_KEYGEN_LIB_PATH":
+            value = meshgems_licence_condition_bat.replace("{licence_name}", value.split(")")[1])
+            self.output.write('%s\n' % (self.value_filter(value)))
+        else:
+            self.output.write('set %s=%s\n' % (key, self.value_filter(value)))
+ 
 
 
 class ContextFileEnviron(FileEnviron):
@@ -431,14 +438,14 @@ class ContextFileEnviron(FileEnviron):
             #value cannot be expanded (unlike bash/bat case) - but it doesn't matter.
             if value in value_list:
                 do_append=False  # value is already in key path : we don't append it again
-            
+
         if do_append:
             self.environ.append_value(key, value,sep)
             self.output.write('ADD_TO_%s: %s\n' % (key, value))
 
     def append_value(self, key, value, sep=os.pathsep):
         """append value to key using sep
-        
+
         :param key str: the environment variable to append
         :param value str: the value to append to key
         :param sep str: the separator string
@@ -656,6 +663,11 @@ class LauncherFileEnviron(FileEnviron):
                               '(r"%s", r"%s", overwrite=True)\n' % 
                               ('DLIM8VAR', '<your licence>'))
             return
+        if comment == "MeshGems path condition":
+            DBG.write("Environment", self.environ.get_value("LICENCE_PATH"))
+            self.output.write(meshgems_licence_condition)
+            return
+
         if "setting environ for" in comment:
             self.output.write(self.indent+"#[%s]\n" % 
                               comment.split("setting environ for ")[1])
@@ -815,6 +827,7 @@ import os
 import sys
 import subprocess
 import os.path
+import ast
 
 # Add the pwdPath to able to run the launcher after unpacking a package
 # Used only in case of a salomeTools package
@@ -914,6 +927,7 @@ import os
 import sys
 import subprocess
 import os.path
+import ast
 
 # Add the pwdPath to able to run the launcher after unpacking a package
 # Used only in case of a salomeTools package
@@ -1017,6 +1031,7 @@ import os
 import sys
 import subprocess
 import os.path
+import ast
 
 # Add the pwdPath to able to run the launcher after unpacking a package
 # Used only in case of a salomeTools package
@@ -1198,6 +1213,33 @@ extra_env_header="""\
 # WARNING: and so could be overwritten at any time.            #
 ################################################################
 
+import os
+import ast
+
 def init(context, root_dir):
 """
 
+meshgems_licence_condition = """\
+    licence_path = None
+    for path in ast.literal_eval(os.environ['LICENCE_PATH']):
+        if os.path.exists(path):
+            licence_path = path
+
+    if licence_path is None:
+        print("WARNING : DASSAULT license file not found!")
+
+"""
+
+meshgems_licence_condition_bash ="""$(python3 -c "
+import ast, os
+for p in ast.literal_eval('''$LICENCE_PATH'''):
+    p_norm = ' '.join(p.split())
+    if os.path.exists(p_norm):
+        print(os.path.join(p_norm, '{licence_name}'))
+        break
+" 2>/dev/null)
+"""
+
+meshgems_licence_condition_bat = """\
+for /f "delims=" %%i in ('python -c "import ast, os; [print(os.path.join(' '.join(p.split()), '{licence_name}')) for p in ast.literal_eval(r'''%LICENCE_PATH%''') if os.path.exists(' '.join(p.split()))][:1]"') do set "SALOME_MG_KEYGEN_LIB_PATH=%%i"
+"""

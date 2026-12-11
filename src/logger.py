@@ -22,6 +22,7 @@ Implements the classes and method relative to the logging
 
 import sys
 import os
+import errno
 import stat
 import datetime
 import re
@@ -74,22 +75,33 @@ class Logger(object):
         txtFileName = prefix + hour_command_host + ".txt"
         txtFilePath = os.path.join(log_dir, "OUT", txtFileName)
 
-        aDirLog = os.path.dirname(logFilePath)
-        if not os.path.exists(aDirLog):
-          print("create log dir %s" % aDirLog)
-          src.ensure_path_exists(aDirLog)
-          # sometimes other users make 'sat log' and create hat.xml file...
-          os.chmod(aDirLog,
-                   stat.S_IRUSR |
-                   stat.S_IRGRP |
-                   stat.S_IROTH |
-                   stat.S_IWUSR |
-                   stat.S_IWGRP |
-                   stat.S_IWOTH |
-                   stat.S_IXUSR |
-                   stat.S_IXGRP |
-                   stat.S_IXOTH)
-        src.ensure_path_exists(os.path.dirname(txtFilePath))
+        try:    
+            aDirLog = os.path.dirname(logFilePath)
+            if not os.path.exists(aDirLog):
+              msg = _("INFO: Trying to create log dir %s" % aDirLog)
+              print("%s\n" % (src.printcolors.printcInfo(msg)))
+              src.ensure_path_exists(aDirLog)
+              # sometimes other users make 'sat log' and create hat.xml file...
+              os.chmod(aDirLog,
+                       stat.S_IRUSR |
+                       stat.S_IRGRP |
+                       stat.S_IROTH |
+                       stat.S_IWUSR |
+                       stat.S_IWGRP |
+                       stat.S_IWOTH |
+                       stat.S_IXUSR |
+                       stat.S_IXGRP |
+                       stat.S_IXOTH)
+            src.ensure_path_exists(os.path.dirname(txtFilePath))
+        except (OSError, IOError) as e:
+            if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+                msg1 = _("WARNING: '%s' cannot be created or used." % aDirLog)
+                msg2 = _("Please define a writable directory using `./sat init --log_dir <PATH>`.")
+                print("%s\n%s\n" % (src.printcolors.printcWarning(msg1),
+                                    src.printcolors.printcWarning(msg2) ))
+                # pass
+            else:
+                raise
         
         # The path of the log files (one for sat traces, and the other for 
         # the system commands traces)
@@ -324,7 +336,13 @@ class Logger(object):
           f_init = os.path.join(xslDir, f)
           f_target = os.path.join(logDir, f)
           if not os.path.isfile(f_target): # do not overrride
-            shutil.copy(f_init, logDir)
+              try:
+                  shutil.copy(f_init, logDir)
+              except (OSError, IOError) as e:
+                  if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):
+                      pass
+                  else:
+                      raise
         
         # Dump the config in a pyconf file in the log directory
         dumpedPyconfFileName = (self.config.VARS.datehour

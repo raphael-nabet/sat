@@ -88,7 +88,7 @@ LOCK_FILENAME = "brew.lock"
 ACTIVATE_FILENAME = "activate"
 
 # version of the layout below: a change regenerates the existing environments
-LAYOUT_VERSION = "3"
+LAYOUT_VERSION = "4"
 
 # directories hidden from the build environment, in addition to the prefix
 # returned by "brew --prefix": Apple Silicon and Intel Homebrew, MacPorts
@@ -131,9 +131,15 @@ FORMULA_RULES = {
     "gcc": {"files": ("bin/gfortran",)},
     # bin/ has glibtool and glibtoolize only (libexec/gnubin is never used:
     # its libtool would hide /usr/bin/libtool, the Apple static archiver used
-    # by CMake and Xcode); libltdl is not exposed
+    # by CMake and Xcode). libltdl (plugin loading of graphviz) is exposed
+    # as a static library only: the products built with it do not depend on
+    # the Homebrew installation at run time (find_library would prefer the
+    # .dylib)
     "libtool": {"files": ("bin/glibtool",
                           "bin/glibtoolize",
+                          "include/ltdl.h",
+                          "include/libltdl",
+                          "lib/libltdl.a",
                           "share/aclocal/*.m4"),
                 "aliases": {"bin/libtoolize": "glibtoolize"}},
     "automake": {"files": ("bin/automake*",),

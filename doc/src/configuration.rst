@@ -138,7 +138,8 @@ lists of the ``system_info`` of its native products (the ones checked by
 
 Only gfortran of the gcc formula is exposed (C and C++ stay Apple clang), and
 never ``libtool`` (``/usr/bin/libtool`` is the Apple tool), only ``glibtool`` and
-``libtoolize`` -> ``glibtoolize``. The links point to ``<brew prefix>/opt/<formula>``;
+``libtoolize`` -> ``glibtoolize`` (and libltdl as a static library: ``ltdl.h``,
+``libltdl.a``). The links point to ``<brew prefix>/opt/<formula>``;
 the environment is regenerated when a version changes.
 
 The build environment (``sat compile``, ``env_build.*`` files) then has
